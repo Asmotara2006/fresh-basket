@@ -570,29 +570,53 @@ $("productAdminForm").addEventListener("submit",async e=>{
     category:$("adminCategory").value,
     image_url:$("adminImage").value.trim()||null
   };
-  const photoFile=$("adminPhotoFile").files[0];
-  if(photoFile){
-    if(!photoFile.type.startsWith("image/")){adminMessage("Please choose an image file.",true);return;}
-    if(photoFile.size>5*1024*1024){adminMessage("Photo must be 5 MB or smaller.",true);return;}
-    adminMessage("Uploading product photo...");
+ const photoFiles=Array.from($("adminPhotoFile").files).slice(0,4);
+const uploadedUrls=[];
+
+if(photoFiles.length){
+  for(const photoFile of photoFiles){
+    if(!photoFile.type.startsWith("image/")){
+      adminMessage("Please choose image files only.",true);
+      return;
+    }
+    if(photoFile.size>5*1024*1024){
+      adminMessage("Each photo must be 5 MB or smaller.",true);
+      return;
+    }
+  }
+
+  adminMessage("Uploading product photos...");
+
+  for(const photoFile of photoFiles){
     const extension=(photoFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
     const filePath=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
-    const {error:uploadError}=await supabaseClient.storage.from("product-images").upload(filePath,photoFile,{contentType:photoFile.type,upsert:false});
-    if(uploadError){adminMessage("Photo upload failed: "+uploadError.message,true);return;}
-    const {data:publicUrlData}=supabaseClient.storage.from("product-images").getPublicUrl(filePath);
-    payload.image_url=publicUrlData.publicUrl;
-  }
-  const id=$("adminProductId").value;
-  const result=id
-    ? await supabaseClient.from("products").update(payload).eq("id",id)
-    : await supabaseClient.from("products").insert(payload);
-  if(result.error){adminMessage("Save failed: "+result.error.message,true);return;}
-  adminMessage(id?"Product updated.":"Product added.");
-  clearAdminProductForm();
-  await loadProductsFromSupabase();
-  await loadAdminProducts();
-});
 
+    const {error:uploadError}=await supabaseClient.storage.from("product-images").upload(filePath,photoFile,{contentType:photoFile.type,upsert:false});
+
+    if(uploadError){
+      adminMessage("Photo upload failed: "+uploadError.message,true);
+      return;
+    }
+
+    const {data:publicUrlData}=supabaseClient.storage.from("product-images").getPublicUrl(filePath);
+    uploadedUrls.push(publicUrlData.publicUrl);
+  }
+
+  payload.image_urls=uploadedUrls;
+  payload.image_url=uploadedUrls[0];
+}
+
+const id=$("adminProductId").value;
+const result=id
+  ? await supabaseClient.from("products").update(payload).eq("id",id)
+  : await supabaseClient.from("products").insert(payload);
+
+if(result.error){adminMessage("Save failed: "+result.error.message,true);return;}
+adminMessage(id?"Product updated.":"Product added.");
+clearAdminProductForm();
+await loadProductsFromSupabase();
+await loadAdminProducts();
+});
 let customerAuthMode = "signup";
 
 async function updateCustomerAuthButton(session) {
