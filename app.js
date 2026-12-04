@@ -233,7 +233,7 @@ async function loadProductsFromSupabase(){
     .select("id,name_en,name_as,price,image_url,category,stock")
     .order("id");
   if(error){
-    console.error("Fresh Basket product loading failed:",error.message);
+    console.error("Ali Market product loading failed:",error.message);
     $("productCount").textContent="Products could not be loaded";
     return;
   }
@@ -383,7 +383,7 @@ async function loadAdminOrders(){
         : "Not available";
 
       const message =
-        "Fresh Basket - New Order #" + order.id +
+       "Ali Market - New Order #" + order.id +
         "\nCustomer: " + (order.customer_name || "") +
         "\nPhone: " + (order.customer_phone || "") +
         "\nAddress: " + (order.delivery_address || "") +
@@ -421,12 +421,12 @@ customerWhatsappBtn.addEventListener("click", () => {
 
   if (order.status === "confirmed") {
     message = "Hello " + (order.customer_name || "Customer") +
-      ", your Fresh Basket order #" + order.id +
+     ", your Ali Market order #" + order.id +
       " has been confirmed. Thank you!";
   } else {
     message = "Hello " + (order.customer_name || "Customer") +
-      ", your Fresh Basket order #" + order.id +
-      " has been successfully delivered. Thank you for shopping with Fresh Basket!";
+     ", your Ali Market order #" + order.id +
+     " has been successfully delivered. Thank you for shopping with Ali Market!";
   }
 
   window.open(
