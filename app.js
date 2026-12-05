@@ -1003,3 +1003,6 @@ $("myProfileSave").addEventListener("click", async () => {
 
   message.textContent = "Profile updated successfully.";
 });
+// Initialize Ali Market
+renderText();
+loadProductsFromSupabase();
