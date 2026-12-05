@@ -283,7 +283,7 @@ const total = itemsTotal + deliveryCharge;
 async function loadProductsFromSupabase(){
   const {data,error}=await supabaseClient
     .from("products")
-    .select("id,name_en,name_as,price,image_url,category,stock")
+   .select("id,name_en,name_as,price,image_url,image_urls,category,stock")
     .order("id");
   if(error){
     console.error("Ali Market product loading failed:",error.message);
