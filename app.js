@@ -303,7 +303,9 @@ price:Number(p.price),
 unit:"/ kg",
 emoji:emojiFor[p.category]||"🛒",
 image_url:p.image_url,
-image_urls:p.image_urls||(p.image_url?[p.image_url]:[]),
+image_urls:Array.isArray(p.image_urls)
+  ? p.image_urls
+  : (p.image_url ? [p.image_url] : []),
 stock:Number(p.stock||0)
 }));
 renderProducts();
