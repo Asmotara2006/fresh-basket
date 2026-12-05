@@ -18,13 +18,66 @@ function renderText(){const c=t();$("tagline").textContent=c.tag;$("heroEyebrow"
 function renderFilters(){const cats=t().categories;const keys=["All","Vegetables","Fruits","Greens","Groceries"];$("filters").innerHTML=keys.map((k,i)=>'<button class="filter '+(active===k?'active':'')+'" data-cat="'+k+'">'+cats[i]+'</button>').join("");document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{active=b.dataset.cat;renderFilters();renderProducts()})}
 function renderProducts(){
   const search=($("productSearch")?.value||"").trim().toLowerCase();
-const list=products.filter(p=>(active==="All"||p.category===active)&&((p.name||"").toLowerCase().includes(search)||(p.as||"").toLowerCase().includes(search)));
+
+  const list=products.filter(p=>
+    (active==="All"||p.category===active)&&
+    ((p.name||"").toLowerCase().includes(search)||
+    (p.as||"").toLowerCase().includes(search))
+  );
+
   $("productCount").textContent=list.length+" "+t().items;
+
   $("productGrid").innerHTML=list.map(p=>{
     const outOfStock=Number(p.stock??0)<=0;
-    const label=outOfStock?(lang==="en"?"Out of Stock":"ষ্টক শেষ"):(lang==="en"?"Add":"যোগ");
-    return '<article class="product-card"><div class="product-art">'+(p.image_url?'<img src="'+safeText(p.image_url)+'" alt="'+safeText(p.name)+'">':p.emoji)+'</div><div class="product-info"><h3>'+(lang==="en"?p.name:p.as)+'</h3><span class="unit">'+(lang==="en"?p.unit:p.unit.replace("kg","কেজি").replace("bunch","আটি").replace("dozen","ডজন"))+'</span><div class="product-bottom"><span class="price">'+fmt(p.price)+'</span><button class="add" data-add="'+p.id+'" '+(outOfStock?'disabled aria-disabled="true"':'')+'>'+ (outOfStock?'':'+ ')+label+'</button></div></div></article>';
+    const label=outOfStock
+      ?(lang==="en"?"Out of Stock":"ষ্টক শেষ")
+      :(lang==="en"?"Add":"যোগ");
+
+    const photos=Array.isArray(p.image_urls)&&p.image_urls.length
+      ?p.image_urls
+      :(p.image_url?[p.image_url]:[]);
+
+    const mainPhoto=photos[0];
+
+    const photoGallery=mainPhoto
+      ?'<div class="product-art"><img class="main-product-photo" src="'+safeText(mainPhoto)+'" alt="'+safeText(p.name)+'"></div>'+
+       (photos.length>1
+        ?'<div class="product-thumbnails">'+photos.map((url,i)=>
+          '<button type="button" class="product-thumb" data-photo-product="'+p.id+'" data-photo-index="'+i+'"><img src="'+safeText(url)+'" alt="Product photo '+(i+1)+'"></button>'
+        ).join("")+'</div>'
+        :'')
+      :'<div class="product-art">'+p.emoji+'</div>';
+
+    return '<article class="product-card">'+photoGallery+
+      '<div class="product-info"><h3>'+
+      (lang==="en"?p.name:p.as)+'</h3><span class="unit">'+
+      (lang==="en"?p.unit:p.unit.replace("kg","কেজি").replace("bunch","আটি").replace("dozen","ডজন"))+
+      '</span><div class="product-bottom"><span class="price">'+fmt(p.price)+
+      '</span><button class="add" data-add="'+p.id+'" '+
+      (outOfStock?'disabled aria-disabled="true"':'')+'>'+
+      (outOfStock?'':'+ ')+label+'</button></div></div></article>';
   }).join("");
+
+  document.querySelectorAll("[data-photo-product]").forEach(button=>{
+    button.onclick=()=>{
+      const productId=Number(button.dataset.photoProduct);
+      const photoIndex=Number(button.dataset.photoIndex);
+      const product=products.find(p=>p.id===productId);
+      if(!product)return;
+
+      const photos=Array.isArray(product.image_urls)&&product.image_urls.length
+        ?product.image_urls
+        :(product.image_url?[product.image_url]:[]);
+
+      const card=button.closest(".product-card");
+      const mainImage=card?.querySelector(".main-product-photo");
+
+      if(mainImage&&photos[photoIndex]){
+        mainImage.src=photos[photoIndex];
+      }
+    };
+  });
+
   document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{
     const id=+b.dataset.add;
     const product=products.find(p=>p.id===id);
