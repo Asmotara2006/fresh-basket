@@ -298,20 +298,16 @@ async function loadProductsFromSupabase(){
     as:p.name_as||p.name_en,
     category:p.category||"Groceries",
     catAs:assameseCategory[p.category]||"মুদী সামগ্ৰী",
-    price:Number(p.price),
-    unit:"/ kg",
-    emoji:emojiFor[p.category]||"🛒",
-    image_url:p.image_url,
-    stock:Number(p.stock||0)
-  }));
-  renderProducts();
-  renderCart();
+price:Number(p.price),
+unit:"/ kg",
+emoji:emojiFor[p.category]||"🛒",
+image_url:p.image_url,
+image_urls:p.image_urls||(p.image_url?[p.image_url]:[]),
+stock:Number(p.stock||0)
+}));
+renderProducts();
+renderCart();
 }
-$("year").textContent=new Date().getFullYear();renderText();loadProductsFromSupabase();
-
-
-// Admin sign-in and product management. Access is checked against the private admin_users table.
-const adminOverlay = $("adminOverlay");
 const adminLoginArea = $("adminLoginArea");
 const adminManageArea = $("adminManageArea");
 let approvedAdmin = false;
