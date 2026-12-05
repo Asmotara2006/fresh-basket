@@ -326,7 +326,8 @@ function clearAdminProductForm(){
   $("productAdminForm").reset();
   $("adminProductId").value="";
   $("adminPhotoFile").value="";
-  $("productFormHeading").textContent="Add product";
+$("adminPhotoFile").dataset.existingImages="";
+$("productFormHeading").textContent="Add product";
 }
 function safeText(value){
   return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -572,9 +573,12 @@ const {data,error}=await supabaseClient.from("products").select("id,name_en,name
     $("adminPrice").value=p.price;
     $("adminStock").value=p.stock??0;
     $("adminCategory").value=p.category||"Groceries";
-    $("adminImage").value=p.image_url||"";
-    $("adminPhotoFile").value="";
-    $("productFormHeading").textContent="Edit product";
+   $("adminImage").value=p.image_url||"";
+$("adminPhotoFile").value="";
+$("adminPhotoFile").dataset.existingImages=JSON.stringify(
+  p.image_urls?.length?p.image_urls:(p.image_url?[p.image_url]:[])
+);
+$("productFormHeading").textContent="Edit product";
     $("productAdminForm").scrollIntoView({behavior:"smooth",block:"start"});
   }));
   list.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",async()=>{
@@ -657,7 +661,24 @@ if(photoFiles.length){
   payload.image_urls=uploadedUrls;
   payload.image_url=uploadedUrls[0];
 }
+else{
+  const existingImages=JSON.parse(
+    $("adminPhotoFile").dataset.existingImages||"[]"
+  );
+  const imageUrl=$("adminImage").value.trim();
 
+  if(existingImages.length){
+    payload.image_urls=existingImages;
+    payload.image_url=imageUrl||existingImages[0];
+
+    if(imageUrl && imageUrl!==existingImages[0]){
+      payload.image_urls[0]=imageUrl;
+    }
+  }else if(imageUrl){
+    payload.image_url=imageUrl;
+    payload.image_urls=[imageUrl];
+  }
+}
 const id=$("adminProductId").value;
 const result=id
   ? await supabaseClient.from("products").update(payload).eq("id",id)
