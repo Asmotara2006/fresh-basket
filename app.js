@@ -554,8 +554,7 @@ async function loadAdminSalesReport(){
 }
 async function loadAdminProducts(){
   if(!approvedAdmin)return;
-  const {data,error}=await supabaseClient.from("products").select("id,name_en,name_as,price,stock,category,image_url").order("id");
-  if(error){adminMessage("Could not load products: "+error.message,true);return;}
+const {data,error}=await supabaseClient.from("products").select("id,name_en,name_as,price,stock,category,image_url,image_urls").order("id");  if(error){adminMessage("Could not load products: "+error.message,true);return;}
   const list=$("adminProductList");
   list.innerHTML="";
   (data||[]).forEach(p=>{
