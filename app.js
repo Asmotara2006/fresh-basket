@@ -292,6 +292,7 @@ async function loadProductsFromSupabase(){
   }
   const emojiFor={Vegetables:"🥕",Fruits:"🍎",Greens:"🥬",Groceries:"🛒"};
   const assameseCategory={Vegetables:"শাক-পাচলি",Fruits:"ফল-মূল",Greens:"শাক",Groceries:"মুদী সামগ্ৰী"};
+  console.log("Product photos:", data);
   products=(data||[]).map(p=>({
     id:Number(p.id),
     name:p.name_en,
