@@ -1,0 +1,67 @@
+name: Build Ali Market Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-app-setup
+    paths:
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "images/**"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install app dependencies
+        run: npm install
+
+      - name: Prepare website files for Android
+        run: |
+          mkdir -p app-web
+          cp index.html app.js styles.css app-web/
+          if [ -d images ]; then cp -R images app-web/images; fi
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ali-market-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
