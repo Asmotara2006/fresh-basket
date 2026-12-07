@@ -46,7 +46,9 @@ function renderProducts(){
           '<button type="button" class="product-thumb" data-photo-product="'+p.id+'" data-photo-index="'+i+'"><img src="'+safeText(url)+'" alt="Product photo '+(i+1)+'"></button>'
         ).join("")+'</div>'
         :'')
-      :'<div class="product-art">'+p.emoji+'</div>';
+     :'<div class="product-art no-photo"><span>'+
+  (lang==="en"?"Photo not added":"ফটো দিয়া হোৱা নাই")+
+  '</span></div>';
 
     return '<article class="product-card">'+photoGallery+
       '<div class="product-info"><h3>'+
@@ -147,8 +149,11 @@ function renderCart() {
 
   $("cartItems").innerHTML = entries.length
     ? entries.map(p =>
-      '<div class="cart-row"><span class="cart-emoji">' +
-      p.emoji + '</span><div class="cart-row-info"><strong>' +
+      '<div class="cart-row">'+
+(p.image_url
+ ? '<img class="cart-product-photo" src="'+safeText(p.image_url)+'" alt="">'
+ : '<span class="cart-product-placeholder"></span>')+
+'<div class="cart-row-info"><strong>' +
       (lang === "en" ? p.name : p.as) +
       '</strong><small>' + fmt(p.price) + ' × ' + cart[p.id] +
       '</small></div><div class="qty"><button data-minus="' +
@@ -290,7 +295,6 @@ async function loadProductsFromSupabase(){
     $("productCount").textContent="Products could not be loaded";
     return;
   }
-  const emojiFor={Vegetables:"🥕",Fruits:"🍎",Greens:"🥬",Groceries:"🛒"};
 const assameseCategory={Vegetables:"শাক-পাচলি",Fruits:"ফল-মূল",Greens:"শাক",Groceries:"মুদী সামগ্ৰী"};
 console.log("Product photos:", data);
 products=(data||[]).map(p=>({
@@ -301,7 +305,6 @@ products=(data||[]).map(p=>({
     catAs:assameseCategory[p.category]||"মুদী সামগ্ৰী",
 price:Number(p.price),
 unit:"/ kg",
-emoji:emojiFor[p.category]||"🛒",
 image_url:p.image_url,
 image_urls:Array.isArray(p.image_urls)
   ? p.image_urls
