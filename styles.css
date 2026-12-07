@@ -162,3 +162,74 @@
   .product-art { height: 115px; }
   .product-thumb { width: 36px; height: 36px; }
 }
+/* Ali Market new branding */
+.brand-logo {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+}
+
+.brand {
+  gap: 9px;
+}
+
+.hero-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 48% 52% 43% 57%;
+  transform: rotate(5deg);
+}
+
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.benefit-item::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.cart-icon {
+  display: inline-block;
+  font-size: 17px;
+  margin-right: 4px;
+}
+
+.product-art.no-photo {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cart-product-photo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.cart-product-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  background: #edf4e9;
+  flex-shrink: 0;
+}
+
+@media(max-width:520px) {
+  .brand-logo {
+    width: 35px;
+    height: 35px;
+  }
+
+  .hero-photo {
+    border-radius: 20px;
+  }
+}
