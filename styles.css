@@ -362,3 +362,67 @@
     transform: scale(.85);
   }
 }
+/* Ali Market Hero Design */
+.hero {
+  max-width: 1160px;
+  min-height: 390px;
+  margin: 46px auto 30px;
+  padding: 48px 7%;
+  background: #f2f7e9;
+  border-radius: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero-art {
+  width: 340px;
+  height: 280px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e3efcf;
+  display: grid;
+  place-items: center;
+  position: relative;
+  transform: none;
+  overflow: visible;
+}
+
+.hero-photo {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    margin: 22px 14px;
+    padding: 35px 6%;
+  }
+
+  .hero-art {
+    width: 260px;
+    height: 220px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 30px 7%;
+  }
+
+  .hero-art {
+    width: 100%;
+    height: 230px;
+    align-self: center;
+  }
+}
