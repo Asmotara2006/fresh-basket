@@ -1,0 +1,7 @@
+{
+  "appId": "in.alimarket.app",
+  "appName": "Ali Market",
+  "webDir": "app-web",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#ffffff"
+}
