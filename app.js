@@ -223,6 +223,16 @@ renderCart();
 $("langBtn").onclick=()=>{lang=lang==="en"?"as":"en";renderText()};
 
 $("cartBtn").onclick = async () => {
+  $("cartBtn").onclick = async () => {
+  const { data: { session } } =
+    await supabaseClient.auth.getSession();
+
+  if (!session) {
+    $("customerAuthOverlay").hidden = false;
+    return;
+  }
+
+  $("overlay").hidden = false;
   $("overlay").hidden = false;
   renderCart();
 
@@ -606,9 +616,12 @@ $("productFormHeading").textContent="Edit product";
     await loadAdminProducts();
   }));
 }
-$("adminBtn").addEventListener("click",async()=>{
-  adminOverlay.hidden=false;
+$("adminBtn").addEventListener("click", async () => {
+  $("customerAuthOverlay").hidden = true;
+
+  adminOverlay.hidden = false;
   adminMessage("");
+
   await showAdminState();
 });
 $("adminClose").addEventListener("click",()=>{adminOverlay.hidden=true;});
@@ -708,18 +721,24 @@ await loadAdminProducts();
 });
 let customerAuthMode = "signup";
 
+let customerAuthMode = "signup";
+
 async function updateCustomerAuthButton(session) {
   const btn = $("customerAuthBtn");
+
   if (btn) {
     btn.textContent = session ? "Sign Out" : "Sign In / Sign Up";
   }
 
+  const ordersBtn = $("myOrdersBtn");
+  if (ordersBtn) ordersBtn.hidden = !session;
+
   const profileBtn = $("myProfileBtn");
   if (profileBtn) profileBtn.hidden = !session;
 
-  const adminBtn = $("adminBtn");
-  if (!adminBtn) return;
-
+  const cartBtn = $("cartBtn");
+  if (cartBtn) cartBtn.hidden = !session;
+}
   if (!session) {
     adminBtn.hidden = false;
     return;
@@ -736,6 +755,31 @@ async function updateCustomerAuthButton(session) {
 }
 
 $("customerAuthBtn").addEventListener("click", async () => {
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    updateCustomerAuthButton(null);
+    alert("You have signed out.");
+  } else {
+    customerAuthMode = "signup";
+
+    $("customerAuthTitle").textContent = "Sign Up";
+    $("customerAuthSubmit").textContent = "Sign Up";
+    $("customerAuthSwitch").textContent =
+      "Already have an account? Sign In";
+    $("customerAuthName").parentElement.hidden = false;
+    $("customerAuthMessage").textContent = "";
+
+    $("customerAuthOverlay").hidden = false;
+  }
+});
   const { data } = await supabaseClient.auth.getSession();
 
   if (data.session) {
