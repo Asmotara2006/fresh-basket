@@ -761,21 +761,6 @@ $("customerAuthBtn").addEventListener("click", async () => {
     $("customerAuthOverlay").hidden = false;
   }
 });
-  const { data } = await supabaseClient.auth.getSession();
-
-  if (data.session) {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) {
-      alert(error.message);
-      return;
-    }
-    updateCustomerAuthButton(null);
-    alert("You have signed out.");
-  } else {
-    $("customerAuthOverlay").hidden = false;
-  }
-});
-
 $("customerAuthClose").addEventListener("click", () => {
   $("customerAuthOverlay").hidden = true;
 });
