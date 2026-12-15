@@ -738,10 +738,16 @@ async function updateCustomerAuthButton(session) {
   if (cartBtn) cartBtn.hidden = !session;
 }
 $("customerAuthBtn").addEventListener("click", async () => {
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+    const { error } = await supabaseClient.auth.signOut();
+
     if (error) {
       alert(error.message);
       return;
     }
+
     updateCustomerAuthButton(null);
     alert("You have signed out.");
   } else {
@@ -752,7 +758,6 @@ $("customerAuthBtn").addEventListener("click", async () => {
       "Already have an account? Sign In";
     $("customerAuthName").parentElement.hidden = false;
     $("customerAuthMessage").textContent = "";
-
     $("customerAuthOverlay").hidden = false;
   }
 });
