@@ -223,7 +223,6 @@ renderCart();
 $("langBtn").onclick=()=>{lang=lang==="en"?"as":"en";renderText()};
 
 $("cartBtn").onclick = async () => {
-  $("cartBtn").onclick = async () => {
   const { data: { session } } =
     await supabaseClient.auth.getSession();
 
@@ -233,15 +232,18 @@ $("cartBtn").onclick = async () => {
   }
 
   $("overlay").hidden = false;
-  $("overlay").hidden = false;
   renderCart();
 
-  const { data: { user } } = await supabaseClient.auth.getUser();
+  const { data: { user } } =
+    await supabaseClient.auth.getUser();
 
   if (user) {
-    $("customerName").value = user.user_metadata?.full_name || "";
-    $("customerPhone").value = user.user_metadata?.mobile || "";
-    $("customerAddress").value = user.user_metadata?.delivery_address || "";
+    $("customerName").value =
+      user.user_metadata?.full_name || "";
+    $("customerPhone").value =
+      user.user_metadata?.mobile || "";
+    $("customerAddress").value =
+      user.user_metadata?.delivery_address || "";
   }
 };
 $("closeCart").onclick=()=>{$("overlay").hidden=true};
