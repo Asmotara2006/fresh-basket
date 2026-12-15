@@ -455,3 +455,55 @@
     height: 250px;
   }
 }
+/* Header responsive layout */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.header-actions button,
+.header-actions input {
+  flex-shrink: 0;
+}
+
+.admin-login-option {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #ddd;
+  text-align: center;
+}
+
+.admin-login-option p {
+  margin-bottom: 10px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .header-actions input[type="search"] {
+    width: 100%;
+    max-width: 100%;
+  }
+}

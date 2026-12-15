@@ -223,15 +223,27 @@ renderCart();
 $("langBtn").onclick=()=>{lang=lang==="en"?"as":"en";renderText()};
 
 $("cartBtn").onclick = async () => {
+  const { data: { session } } =
+    await supabaseClient.auth.getSession();
+
+  if (!session) {
+    $("customerAuthOverlay").hidden = false;
+    return;
+  }
+
   $("overlay").hidden = false;
   renderCart();
 
-  const { data: { user } } = await supabaseClient.auth.getUser();
+  const { data: { user } } =
+    await supabaseClient.auth.getUser();
 
   if (user) {
-    $("customerName").value = user.user_metadata?.full_name || "";
-    $("customerPhone").value = user.user_metadata?.mobile || "";
-    $("customerAddress").value = user.user_metadata?.delivery_address || "";
+    $("customerName").value =
+      user.user_metadata?.full_name || "";
+    $("customerPhone").value =
+      user.user_metadata?.mobile || "";
+    $("customerAddress").value =
+      user.user_metadata?.delivery_address || "";
   }
 };
 $("closeCart").onclick=()=>{$("overlay").hidden=true};
@@ -606,9 +618,12 @@ $("productFormHeading").textContent="Edit product";
     await loadAdminProducts();
   }));
 }
-$("adminBtn").addEventListener("click",async()=>{
-  adminOverlay.hidden=false;
+$("adminBtn").addEventListener("click", async () => {
+  $("customerAuthOverlay").hidden = true;
+
+  adminOverlay.hidden = false;
   adminMessage("");
+
   await showAdminState();
 });
 $("adminClose").addEventListener("click",()=>{adminOverlay.hidden=true;});
@@ -710,47 +725,44 @@ let customerAuthMode = "signup";
 
 async function updateCustomerAuthButton(session) {
   const btn = $("customerAuthBtn");
+
   if (btn) {
     btn.textContent = session ? "Sign Out" : "Sign In / Sign Up";
   }
 
+  const ordersBtn = $("myOrdersBtn");
+  if (ordersBtn) ordersBtn.hidden = !session;
+
   const profileBtn = $("myProfileBtn");
   if (profileBtn) profileBtn.hidden = !session;
 
-  const adminBtn = $("adminBtn");
-  if (!adminBtn) return;
-
-  if (!session) {
-    adminBtn.hidden = false;
-    return;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", session.user.id)
-    .maybeSingle();
-
-  // Keep Admin visible only for an approved admin account.
-  adminBtn.hidden = !!error || !data;
+  const cartBtn = $("cartBtn");
+  if (cartBtn) cartBtn.hidden = !session;
 }
-
 $("customerAuthBtn").addEventListener("click", async () => {
   const { data } = await supabaseClient.auth.getSession();
 
   if (data.session) {
     const { error } = await supabaseClient.auth.signOut();
+
     if (error) {
       alert(error.message);
       return;
     }
+
     updateCustomerAuthButton(null);
     alert("You have signed out.");
   } else {
+    customerAuthMode = "signup";
+    $("customerAuthTitle").textContent = "Sign Up";
+    $("customerAuthSubmit").textContent = "Sign Up";
+    $("customerAuthSwitch").textContent =
+      "Already have an account? Sign In";
+    $("customerAuthName").parentElement.hidden = false;
+    $("customerAuthMessage").textContent = "";
     $("customerAuthOverlay").hidden = false;
   }
 });
-
 $("customerAuthClose").addEventListener("click", () => {
   $("customerAuthOverlay").hidden = true;
 });
