@@ -283,30 +283,33 @@ if (itemsTotal < 400) {
   }
 }
 
-const total = itemsTotal + deliveryCharge;
-  const paymentMethod = $("paymentMethod").value;
-  const paymentMethod = $("paymentMethod").value;
-const submitButton=$("placeOrder");
 
+const total = itemsTotal + deliveryCharge;
+const paymentMethod = $("paymentMethod").value;
+const submitButton = $("placeOrder");
+
+submitButton.disabled = true;
+submitButton.textContent = lang === "en"
+  ? "Placing order..."
+  : "অৰ্ডাৰ দিয়া হৈছে...";
+
+const {data:{session:customerSession}} = await supabaseClient.auth.getSession();
+
+const {error} = await supabaseClient.from("customer_orders").insert({
+  user_id: customerSession?.user?.id || null,
+  customer_name: customerName,
+  customer_phone: customerPhone,
+  delivery_address: deliveryAddress,
+  items,
+  total,
+  status: "pending"
+});
+
+submitButton.disabled = false;
 submitButton.textContent = paymentMethod === "upi"
   ? "Pay with UPI"
   : "Place COD order";
-  const submitButton=$("placeOrder");
-  submitButton.disabled=true;
-  submitButton.textContent=lang==="en"?"Placing order...":"অৰ্ডাৰ দিয়া হৈছে...";
-  const {data:{session:customerSession}} = await supabaseClient.auth.getSession();
-  const {error}=await supabaseClient.from("customer_orders").insert({
-    user_id:customerSession?.user?.id || null,
-    customer_name:customerName,
-    customer_phone:customerPhone,
-    delivery_address:deliveryAddress,
-    items,
-    total,
-    status:"pending"
-  });
- 
-submitButton.disabled=false;
-submitButton.textContent=t().place;
+
 
 if(error){
   console.error("Order submission failed:",error.message);
