@@ -285,6 +285,12 @@ if (itemsTotal < 400) {
 
 const total = itemsTotal + deliveryCharge;
   const paymentMethod = $("paymentMethod").value;
+  const paymentMethod = $("paymentMethod").value;
+const submitButton=$("placeOrder");
+
+submitButton.textContent = paymentMethod === "upi"
+  ? "Pay with UPI"
+  : "Place COD order";
   const submitButton=$("placeOrder");
   submitButton.disabled=true;
   submitButton.textContent=lang==="en"?"Placing order...":"অৰ্ডাৰ দিয়া হৈছে...";
