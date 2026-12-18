@@ -284,6 +284,7 @@ if (itemsTotal < 400) {
 }
 
 const total = itemsTotal + deliveryCharge;
+  const paymentMethod = $("paymentMethod").value;
   const submitButton=$("placeOrder");
   submitButton.disabled=true;
   submitButton.textContent=lang==="en"?"Placing order...":"অৰ্ডাৰ দিয়া হৈছে...";
@@ -297,20 +298,33 @@ const total = itemsTotal + deliveryCharge;
     total,
     status:"pending"
   });
-  submitButton.disabled=false;
-  submitButton.textContent=t().place;
-  if(error){
-    console.error("Order submission failed:",error.message);
-    alert((lang==="en"?"Order could not be placed: ":"অৰ্ডাৰ দিব পৰা নগ'ল: ")+error.message);
-    return;
-  }
-  alert(lang==="en"?"Order placed successfully! The store can now see your order in Admin.":"অৰ্ডাৰ সফলতাৰে দিয়া হ'ল! দোকানৰ Admin-ত অৰ্ডাৰটো দেখা যাব।");
-  cart={};
-  $("orderForm").reset();
-  renderCart();
-  $("overlay").hidden=true;
-  await loadProductsFromSupabase();
+ 
+submitButton.disabled=false;
+submitButton.textContent=t().place;
+
+if(error){
+  console.error("Order submission failed:",error.message);
+  alert((lang==="en"?"Order could not be placed: ":"অৰ্ডাৰ দিব পৰা নগ'ল: ")+error.message);
+  return;
+}
+
+if (paymentMethod === "upi") {
+  const upiLink = `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${total.toFixed(2)}&cu=INR&tn=Ali%20Market%20Order`;
+
+  alert("Order saved as pending. Complete payment in your UPI app. Store must verify payment before confirming.");
+
+  window.location.href = upiLink;
+} else {
+  alert("COD order placed successfully! The store can now see your order in Admin.");
+}
+
+cart={};
+$("orderForm").reset();
+renderCart();
+$("overlay").hidden=true;
+await loadProductsFromSupabase();
 });
+
 async function loadProductsFromSupabase(){
   const {data,error}=await supabaseClient
     .from("products")
