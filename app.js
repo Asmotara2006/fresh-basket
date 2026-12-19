@@ -1063,3 +1063,13 @@ $("myProfileSave").addEventListener("click", async () => {
 // Initialize Ali Market
 renderText();
 loadProductsFromSupabase();
+document.addEventListener("DOMContentLoaded", () => {
+  const paymentMethod = document.getElementById("paymentMethod");
+  const upiQrBox = document.getElementById("upiQrBox");
+
+  if (paymentMethod && upiQrBox) {
+    paymentMethod.addEventListener("change", () => {
+      upiQrBox.hidden = paymentMethod.value !== "upi";
+    });
+  }
+});
