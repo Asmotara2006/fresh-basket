@@ -286,6 +286,11 @@ if (itemsTotal < 400) {
 
 const total = itemsTotal + deliveryCharge;
 const paymentMethod = $("paymentMethod").value;
+  const upiQrBox = $("upiQrBox");
+
+$("paymentMethod").addEventListener("change", () => {
+  upiQrBox.hidden = $("paymentMethod").value !== "upi";
+});
 const submitButton = $("placeOrder");
 
 submitButton.disabled = true;
