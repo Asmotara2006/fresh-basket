@@ -1073,3 +1073,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const paymentMethod = document.getElementById("paymentMethod");
+  const placeOrder = document.getElementById("placeOrder");
+
+  if (paymentMethod && placeOrder) {
+    function updatePlaceOrderText() {
+      placeOrder.textContent =
+        paymentMethod.value === "upi"
+          ? "Place UPI Order"
+          : "Place COD Order";
+    }
+
+    paymentMethod.addEventListener("change", updatePlaceOrderText);
+    updatePlaceOrderText();
+  }
+});
