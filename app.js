@@ -753,6 +753,12 @@ async function updateCustomerAuthButton(session) {
   const profileBtn = $("myProfileBtn");
   const cartBtn = $("cartBtn");
 
+const adminProductsBtn = $("adminProductsBtn");
+
+if (adminProductsBtn) {
+  adminProductsBtn.hidden = !isAdmin;
+}
+
   let isAdmin = false;
 
   if (session) {
@@ -1092,3 +1098,12 @@ document.addEventListener("DOMContentLoaded", () => {
     updatePlaceOrderText();
   }
 });
+
+const adminProductsBtn = $("adminProductsBtn");
+
+if (adminProductsBtn) {
+  adminProductsBtn.addEventListener("click", () => {
+    $("adminOverlay").hidden = false;
+    showAdminState();
+  });
+}
