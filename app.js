@@ -191,13 +191,9 @@ function renderCart() {
   }
 
   $("cartTotal").textContent = fmt(itemsTotal);
-  $("deliveryCharge").textContent =
-    itemsTotal >= 400 || customerDistanceKm !== null
-      ? fmt(delivery) : "Share location";
+$("deliveryCharge").textContent = fmt(10);
 
-  $("grandTotal").textContent =
-    itemsTotal >= 400 || customerDistanceKm !== null
-      ? fmt(itemsTotal + delivery) : "Share location";
+$("grandTotal").textContent = fmt(itemsTotal + 10);
 
   document.querySelectorAll("[data-minus]").forEach(b => {
     b.onclick = () => {
@@ -268,20 +264,7 @@ $("orderForm").addEventListener("submit",async e=>{
   (sum, item) => sum + item.line_total, 0
 );
 
-if (itemsTotal < 400 && customerDistanceKm === null) {
-  alert("Please share your location to calculate delivery charge.");
-  return;
-}
-
-let deliveryCharge = 0;
-
-if (itemsTotal < 400) {
-  deliveryCharge = itemsTotal <= 200 ? 30 : 20;
-
-  if (customerDistanceKm > 2) {
-    deliveryCharge += 5 * Math.ceil(customerDistanceKm - 2);
-  }
-}
+const deliveryCharge = 10;
 
 
 const total = itemsTotal + deliveryCharge;
