@@ -741,6 +741,7 @@ await loadAdminProducts();
 });
 let customerAuthMode = "signup";
 
+
 async function updateCustomerAuthButton(session) {
   const btn = $("customerAuthBtn");
 
@@ -749,14 +750,26 @@ async function updateCustomerAuthButton(session) {
   }
 
   const ordersBtn = $("myOrdersBtn");
-  if (ordersBtn) ordersBtn.hidden = !session;
-
   const profileBtn = $("myProfileBtn");
-  if (profileBtn) profileBtn.hidden = !session;
-
   const cartBtn = $("cartBtn");
-  if (cartBtn) cartBtn.hidden = !session;
+
+  let isAdmin = false;
+
+  if (session) {
+    const { data, error } = await supabaseClient
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    isAdmin = !error && !!data;
+  }
+
+  if (ordersBtn) ordersBtn.hidden = !session || isAdmin;
+  if (profileBtn) profileBtn.hidden = !session || isAdmin;
+  if (cartBtn) cartBtn.hidden = !session || isAdmin;
 }
+
 $("customerAuthBtn").addEventListener("click", async () => {
   const { data } = await supabaseClient.auth.getSession();
 
