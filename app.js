@@ -194,7 +194,16 @@ function renderCart() {
 $("deliveryCharge").textContent = fmt(10);
 
 $("grandTotal").textContent = fmt(itemsTotal + 10);
+const upiLink =
+  `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${itemsTotal + 10}&cu=INR`;
 
+const dynamicUpiQr = $("dynamicUpiQr");
+
+if (dynamicUpiQr) {
+  dynamicUpiQr.src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" +
+    encodeURIComponent(upiLink);
+}
   document.querySelectorAll("[data-minus]").forEach(b => {
     b.onclick = () => {
       const id = +b.dataset.minus;
@@ -268,22 +277,10 @@ const deliveryCharge = 10;
 
 
 const total = itemsTotal + deliveryCharge;
-  const upiLink =
-  `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${total}&cu=INR`;
-
-const dynamicUpiQr = $("dynamicUpiQr");
-
-if (dynamicUpiQr) {
-  dynamicUpiQr.src =
-    "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" +
-    encodeURIComponent(upiLink);
-}
+ 
 const paymentMethod = $("paymentMethod").value;
   const upiQrBox = $("upiQrBox");
 
-$("paymentMethod").addEventListener("change", () => {
-  upiQrBox.hidden = $("paymentMethod").value !== "upi";
-});
 const submitButton = $("placeOrder");
 
 submitButton.disabled = true;
