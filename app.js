@@ -268,6 +268,16 @@ const deliveryCharge = 10;
 
 
 const total = itemsTotal + deliveryCharge;
+  const upiLink =
+  `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${total}&cu=INR`;
+
+const dynamicUpiQr = $("dynamicUpiQr");
+
+if (dynamicUpiQr) {
+  dynamicUpiQr.src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" +
+    encodeURIComponent(upiLink);
+}
 const paymentMethod = $("paymentMethod").value;
   const upiQrBox = $("upiQrBox");
 
