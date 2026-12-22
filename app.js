@@ -666,6 +666,7 @@ await showAdminState();
 });
 $("adminLogout").addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
+  await updateCustomerAuthButton(null);
   approvedAdmin=false;
   adminManageArea.hidden=true;
   adminLoginArea.hidden=false;
@@ -755,18 +756,15 @@ async function updateCustomerAuthButton(session) {
   const btn = $("customerAuthBtn");
 
   if (btn) {
-    btn.textContent = session ? "Sign Out" : "Sign In / Sign Up";
+    btn.textContent = session
+      ? "Sign Out"
+      : "Sign In / Sign Up";
   }
 
   const ordersBtn = $("myOrdersBtn");
   const profileBtn = $("myProfileBtn");
   const cartBtn = $("cartBtn");
-
-const adminProductsBtn = $("adminProductsBtn");
-
-if (adminProductsBtn) {
-  adminProductsBtn.hidden = !isAdmin;
-}
+  const adminProductsBtn = $("adminProductsBtn");
 
   let isAdmin = false;
 
@@ -780,35 +778,22 @@ if (adminProductsBtn) {
     isAdmin = !error && !!data;
   }
 
-  if (ordersBtn) ordersBtn.hidden = !session || isAdmin;
-  if (profileBtn) profileBtn.hidden = !session || isAdmin;
-  if (cartBtn) cartBtn.hidden = !session || isAdmin;
-}
-
-$("customerAuthBtn").addEventListener("click", async () => {
-  const { data } = await supabaseClient.auth.getSession();
-
-  if (data.session) {
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    updateCustomerAuthButton(null);
-    alert("You have signed out.");
-  } else {
-    customerAuthMode = "signup";
-    $("customerAuthTitle").textContent = "Sign Up";
-    $("customerAuthSubmit").textContent = "Sign Up";
-    $("customerAuthSwitch").textContent =
-      "Already have an account? Sign In";
-    $("customerAuthName").parentElement.hidden = false;
-    $("customerAuthMessage").textContent = "";
-    $("customerAuthOverlay").hidden = false;
+  if (ordersBtn) {
+    ordersBtn.hidden = !session || isAdmin;
   }
-});
+
+  if (profileBtn) {
+    profileBtn.hidden = !session || isAdmin;
+  }
+
+  if (cartBtn) {
+    cartBtn.hidden = !session || isAdmin;
+  }
+
+  if (adminProductsBtn) {
+    adminProductsBtn.hidden = !isAdmin;
+  }
+}
 $("customerAuthClose").addEventListener("click", () => {
   $("customerAuthOverlay").hidden = true;
 });
