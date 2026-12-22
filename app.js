@@ -650,6 +650,21 @@ $("adminProductsBtn").addEventListener("click", async () => {
   adminMessage("");
   await showAdminState();
 });
+$("adminOrderHistoryBtn").addEventListener("click", async () => {
+  $("customerAuthOverlay").hidden = true;
+  adminOverlay.hidden = false;
+  adminMessage("");
+  await showAdminState();
+
+  const customerOrders = document.querySelector("#adminOrderList");
+
+  if (customerOrders) {
+    customerOrders.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+});
 $("adminClose").addEventListener("click",()=>{adminOverlay.hidden=true;});
 adminOverlay.addEventListener("click",e=>{if(e.target===adminOverlay)adminOverlay.hidden=true;});
 $("adminLoginForm").addEventListener("submit",async e=>{
