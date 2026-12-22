@@ -790,10 +790,17 @@ async function updateCustomerAuthButton(session) {
     cartBtn.hidden = !session || isAdmin;
   }
 
-  if (adminProductsBtn) {
-    adminProductsBtn.hidden = !isAdmin;
-  }
+if (adminProductsBtn) {
+  adminProductsBtn.hidden = !isAdmin;
 }
+
+const adminOrderHistoryBtn = $("adminOrderHistoryBtn");
+
+if (adminOrderHistoryBtn) {
+  adminOrderHistoryBtn.hidden = !isAdmin;
+}
+}
+
 $("customerAuthBtn").addEventListener("click", async () => {
   const { data } = await supabaseClient.auth.getSession();
 
