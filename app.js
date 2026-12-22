@@ -644,6 +644,12 @@ $("adminBtn").addEventListener("click", async () => {
 
   await showAdminState();
 });
+$("adminProductsBtn").addEventListener("click", async () => {
+  $("customerAuthOverlay").hidden = true;
+  adminOverlay.hidden = false;
+  adminMessage("");
+  await showAdminState();
+});
 $("adminClose").addEventListener("click",()=>{adminOverlay.hidden=true;});
 adminOverlay.addEventListener("click",e=>{if(e.target===adminOverlay)adminOverlay.hidden=true;});
 $("adminLoginForm").addEventListener("submit",async e=>{
