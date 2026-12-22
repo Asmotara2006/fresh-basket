@@ -168,21 +168,45 @@
   <input id="adminPhotoFile" type="file" accept="image/*" multiple>
   <small class="photo-help">Choose up to 4 images from your device (max 5 MB each).</small>
 </label>
-<label>Image URL (optional)
-  <input id="adminImage" type="url" maxlength="500">
-</label>
-          <div class="admin-form-actions"><button class="checkout" type="submit">Save product</button><button id="adminCancelEdit" class="outline" type="button">Clear</button></div>
-        </form>
-        <h3>Products</h3><div id="adminProductList"></div>
-        <h3>Sales Report</h3>
-<div id="adminSalesReport">
-  <p>Loading sales report...</p>
+<div id="adminProductsSection">
+
+  <!-- Add Product Form -->
+  <form id="adminProductForm">
+
+    <!-- তোমাৰ আগৰ সকলো product input field ইয়াত থাকিব -->
+
+    <label>Image URL (optional)
+      <input id="adminImage" type="url" maxlength="500">
+    </label>
+
+    <div class="admin-form-actions">
+      <button class="checkout" type="submit">Save product</button>
+      <button id="adminCancelEdit" class="outline" type="button">
+        Clear
+      </button>
+    </div>
+  </form>
+
+  <!-- Products List -->
+  <h3>Products</h3>
+  <div id="adminProductList"></div>
+
+  <!-- Sales Report -->
+  <h3>Sales Report</h3>
+  <div id="adminSalesReport">
+    <p>Loading sales report...</p>
+  </div>
+
 </div>
 
-<h3>Customer orders</h3>
-<div id="adminOrderList">
-  <p>Loading orders...</p>
+<!-- Order History -->
+<div id="adminOrderHistorySection" hidden>
+  <h3>Customer orders</h3>
+  <div id="adminOrderList">
+    <p>Loading orders...</p>
+  </div>
 </div>
+
       </div>
     </section>
   </div>
