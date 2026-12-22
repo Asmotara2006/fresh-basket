@@ -794,6 +794,24 @@ async function updateCustomerAuthButton(session) {
     adminProductsBtn.hidden = !isAdmin;
   }
 }
+$("customerAuthBtn").addEventListener("click", async () => {
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert("Logout failed: " + error.message);
+      return;
+    }
+
+    $("customerAuthOverlay").hidden = true;
+    await updateCustomerAuthButton(null);
+    alert("Logged out successfully!");
+  } else {
+    $("customerAuthOverlay").hidden = false;
+  }
+});
 $("customerAuthClose").addEventListener("click", () => {
   $("customerAuthOverlay").hidden = true;
 });
