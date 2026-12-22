@@ -648,36 +648,50 @@ $("adminProductsBtn").addEventListener("click", async () => {
   $("customerAuthOverlay").hidden = true;
   adminOverlay.hidden = false;
   adminMessage("");
+
   await showAdminState();
+
+  $("adminProductsSection").hidden = false;
+  $("adminOrderHistorySection").hidden = true;
 });
+
 $("adminOrderHistoryBtn").addEventListener("click", async () => {
   $("customerAuthOverlay").hidden = true;
   adminOverlay.hidden = false;
   adminMessage("");
+
   await showAdminState();
 
-  const customerOrders = document.querySelector("#adminOrderList");
-
-  if (customerOrders) {
-    customerOrders.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
+  $("adminProductsSection").hidden = true;
+  $("adminOrderHistorySection").hidden = false;
 });
 $("adminClose").addEventListener("click",()=>{adminOverlay.hidden=true;});
 adminOverlay.addEventListener("click",e=>{if(e.target===adminOverlay)adminOverlay.hidden=true;});
-$("adminLoginForm").addEventListener("submit",async e=>{
+$("adminLoginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const email=$("adminEmail").value.trim();
-  const password=$("adminPassword").value;
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-  $("adminPassword").value="";
-if(error){adminMessage("Login error: "+error.message,true);return;}
 
-const { data: sessionData } = await supabaseClient.auth.getSession();
-await updateCustomerAuthButton(sessionData.session);
-await showAdminState();
+  const email = $("adminEmail").value.trim();
+  const password = $("adminPassword").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  $("adminPassword").value = "";
+
+  if (error) {
+    adminMessage("Login error: " + error.message, true);
+    return;
+  }
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+
+  await updateCustomerAuthButton(sessionData.session);
+  await showAdminState();
+
+  $("adminProductsSection").hidden = false;
+  $("adminOrderHistorySection").hidden = true;
 });
 $("adminLogout").addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
