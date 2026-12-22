@@ -658,8 +658,11 @@ $("adminLoginForm").addEventListener("submit",async e=>{
   const password=$("adminPassword").value;
   const {error}=await supabaseClient.auth.signInWithPassword({email,password});
   $("adminPassword").value="";
-  if(error){adminMessage("Login error: "+error.message,true);return;}
-  await showAdminState();
+if(error){adminMessage("Login error: "+error.message,true);return;}
+
+const { data: sessionData } = await supabaseClient.auth.getSession();
+await updateCustomerAuthButton(sessionData.session);
+await showAdminState();
 });
 $("adminLogout").addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
