@@ -687,11 +687,13 @@ $("adminLoginForm").addEventListener("submit", async e => {
 
   const { data: sessionData } = await supabaseClient.auth.getSession();
 
-  await updateCustomerAuthButton(sessionData.session);
-  await showAdminState();
+await updateCustomerAuthButton(sessionData.session);
+await showAdminState();
 
-  $("adminProductsSection").hidden = false;
-  $("adminOrderHistorySection").hidden = true;
+$("adminProductsSection").hidden = true;
+$("adminOrderHistorySection").hidden = true;
+
+adminOverlay.hidden = true;
 });
 $("adminLogout").addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
