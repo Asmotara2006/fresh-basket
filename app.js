@@ -1149,14 +1149,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-const adminProductsBtn = $("adminProductsBtn");
 
-if (adminProductsBtn) {
-  adminProductsBtn.addEventListener("click", () => {
-    $("adminOverlay").hidden = false;
-    showAdminState();
-  });
-}
 // Ali Market: Auto logout after 20 minutes of inactivity
 let idleLogoutTimer;
 
