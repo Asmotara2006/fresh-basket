@@ -1157,3 +1157,40 @@ if (adminProductsBtn) {
     showAdminState();
   });
 }
+// Ali Market: Auto logout after 20 minutes of inactivity
+let idleLogoutTimer;
+
+const AUTO_LOGOUT_TIME = 20 * 60 * 1000;
+
+function resetIdleLogoutTimer() {
+  clearTimeout(idleLogoutTimer);
+
+  idleLogoutTimer = setTimeout(async () => {
+    const { data: { session } } =
+      await supabaseClient.auth.getSession();
+
+    if (session) {
+      await supabaseClient.auth.signOut();
+
+      await updateCustomerAuthButton(null);
+
+      adminOverlay.hidden = true;
+      customerAuthOverlay.hidden = true;
+
+      alert("You have been logged out due to 20 minutes of inactivity.");
+    }
+  }, AUTO_LOGOUT_TIME);
+}
+
+["click", "mousemove", "keydown", "scroll", "touchstart"]
+  .forEach(event => {
+    document.addEventListener(event, resetIdleLogoutTimer);
+  });
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    resetIdleLogoutTimer();
+  } else {
+    clearTimeout(idleLogoutTimer);
+  }
+});
