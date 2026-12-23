@@ -1132,6 +1132,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
 document.addEventListener("DOMContentLoaded", () => {
   const paymentMethod = document.getElementById("paymentMethod");
   const placeOrder = document.getElementById("placeOrder");
@@ -1148,8 +1149,6 @@ document.addEventListener("DOMContentLoaded", () => {
     updatePlaceOrderText();
   }
 });
-
-
 // Ali Market: Auto logout after 20 minutes of inactivity
 let idleLogoutTimer;
 
