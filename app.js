@@ -191,14 +191,19 @@ function renderCart() {
   }
 
   $("cartTotal").textContent = fmt(itemsTotal);
-  $("deliveryCharge").textContent =
-    itemsTotal >= 400 || customerDistanceKm !== null
-      ? fmt(delivery) : "Share location";
+$("deliveryCharge").textContent = fmt(10);
 
-  $("grandTotal").textContent =
-    itemsTotal >= 400 || customerDistanceKm !== null
-      ? fmt(itemsTotal + delivery) : "Share location";
+$("grandTotal").textContent = fmt(itemsTotal + 10);
+const upiLink =
+  `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${itemsTotal + 10}&cu=INR`;
 
+const dynamicUpiQr = $("dynamicUpiQr");
+
+if (dynamicUpiQr) {
+  dynamicUpiQr.src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" +
+    encodeURIComponent(upiLink);
+}
   document.querySelectorAll("[data-minus]").forEach(b => {
     b.onclick = () => {
       const id = +b.dataset.minus;
@@ -268,49 +273,62 @@ $("orderForm").addEventListener("submit",async e=>{
   (sum, item) => sum + item.line_total, 0
 );
 
-if (itemsTotal < 400 && customerDistanceKm === null) {
-  alert("Please share your location to calculate delivery charge.");
+const deliveryCharge = 10;
+
+
+const total = itemsTotal + deliveryCharge;
+ 
+const paymentMethod = $("paymentMethod").value;
+  const upiQrBox = $("upiQrBox");
+
+const submitButton = $("placeOrder");
+
+submitButton.disabled = true;
+submitButton.textContent = lang === "en"
+  ? "Placing order..."
+  : "অৰ্ডাৰ দিয়া হৈছে...";
+
+const {data:{session:customerSession}} = await supabaseClient.auth.getSession();
+
+const {error} = await supabaseClient.from("customer_orders").insert({
+  user_id: customerSession?.user?.id || null,
+  customer_name: customerName,
+  customer_phone: customerPhone,
+  delivery_address: deliveryAddress,
+  items,
+  total,
+  status: "pending"
+});
+
+submitButton.disabled = false;
+submitButton.textContent = paymentMethod === "upi"
+  ? "Pay with UPI"
+  : "Place COD order";
+
+
+if(error){
+  console.error("Order submission failed:",error.message);
+  alert((lang==="en"?"Order could not be placed: ":"অৰ্ডাৰ দিব পৰা নগ'ল: ")+error.message);
   return;
 }
 
-let deliveryCharge = 0;
+if (paymentMethod === "upi") {
+  const upiLink = `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${total.toFixed(2)}&cu=INR&tn=Ali%20Market%20Order`;
 
-if (itemsTotal < 400) {
-  deliveryCharge = itemsTotal <= 200 ? 30 : 20;
+  alert("Order saved as pending. Complete payment in your UPI app. Store must verify payment before confirming.");
 
-  if (customerDistanceKm > 2) {
-    deliveryCharge += 5 * Math.ceil(customerDistanceKm - 2);
-  }
+  window.location.href = upiLink;
+} else {
+  alert("COD order placed successfully! The store can now see your order in Admin.");
 }
 
-const total = itemsTotal + deliveryCharge;
-  const submitButton=$("placeOrder");
-  submitButton.disabled=true;
-  submitButton.textContent=lang==="en"?"Placing order...":"অৰ্ডাৰ দিয়া হৈছে...";
-  const {data:{session:customerSession}} = await supabaseClient.auth.getSession();
-  const {error}=await supabaseClient.from("customer_orders").insert({
-    user_id:customerSession?.user?.id || null,
-    customer_name:customerName,
-    customer_phone:customerPhone,
-    delivery_address:deliveryAddress,
-    items,
-    total,
-    status:"pending"
-  });
-  submitButton.disabled=false;
-  submitButton.textContent=t().place;
-  if(error){
-    console.error("Order submission failed:",error.message);
-    alert((lang==="en"?"Order could not be placed: ":"অৰ্ডাৰ দিব পৰা নগ'ল: ")+error.message);
-    return;
-  }
-  alert(lang==="en"?"Order placed successfully! The store can now see your order in Admin.":"অৰ্ডাৰ সফলতাৰে দিয়া হ'ল! দোকানৰ Admin-ত অৰ্ডাৰটো দেখা যাব।");
-  cart={};
-  $("orderForm").reset();
-  renderCart();
-  $("overlay").hidden=true;
-  await loadProductsFromSupabase();
+cart={};
+$("orderForm").reset();
+renderCart();
+$("overlay").hidden=true;
+await loadProductsFromSupabase();
 });
+
 async function loadProductsFromSupabase(){
   const {data,error}=await supabaseClient
     .from("products")
@@ -626,19 +644,60 @@ $("adminBtn").addEventListener("click", async () => {
 
   await showAdminState();
 });
+$("adminProductsBtn").addEventListener("click", async () => {
+  $("customerAuthOverlay").hidden = true;
+  adminOverlay.hidden = false;
+  adminMessage("");
+
+  await showAdminState();
+
+  $("adminProductsSection").hidden = false;
+  $("adminOrderHistorySection").hidden = true;
+});
+
+$("adminOrderHistoryBtn").addEventListener("click", async () => {
+  $("customerAuthOverlay").hidden = true;
+  adminOverlay.hidden = false;
+  adminMessage("");
+
+  await showAdminState();
+
+  $("adminProductsSection").hidden = true;
+  $("adminOrderHistorySection").hidden = false;
+});
 $("adminClose").addEventListener("click",()=>{adminOverlay.hidden=true;});
 adminOverlay.addEventListener("click",e=>{if(e.target===adminOverlay)adminOverlay.hidden=true;});
-$("adminLoginForm").addEventListener("submit",async e=>{
+$("adminLoginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const email=$("adminEmail").value.trim();
-  const password=$("adminPassword").value;
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-  $("adminPassword").value="";
-  if(error){adminMessage("Login error: "+error.message,true);return;}
-  await showAdminState();
+
+  const email = $("adminEmail").value.trim();
+  const password = $("adminPassword").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  $("adminPassword").value = "";
+
+  if (error) {
+    adminMessage("Login error: " + error.message, true);
+    return;
+  }
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+
+await updateCustomerAuthButton(sessionData.session);
+await showAdminState();
+
+$("adminProductsSection").hidden = true;
+$("adminOrderHistorySection").hidden = true;
+
+adminOverlay.hidden = true;
 });
 $("adminLogout").addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
+  await updateCustomerAuthButton(null);
   approvedAdmin=false;
   adminManageArea.hidden=true;
   adminLoginArea.hidden=false;
@@ -723,22 +782,56 @@ await loadAdminProducts();
 });
 let customerAuthMode = "signup";
 
+
 async function updateCustomerAuthButton(session) {
   const btn = $("customerAuthBtn");
 
   if (btn) {
-    btn.textContent = session ? "Sign Out" : "Sign In / Sign Up";
+    btn.textContent = session
+      ? "Sign Out"
+      : "Sign In / Sign Up";
   }
 
   const ordersBtn = $("myOrdersBtn");
-  if (ordersBtn) ordersBtn.hidden = !session;
-
   const profileBtn = $("myProfileBtn");
-  if (profileBtn) profileBtn.hidden = !session;
-
   const cartBtn = $("cartBtn");
-  if (cartBtn) cartBtn.hidden = !session;
+  const adminProductsBtn = $("adminProductsBtn");
+
+  let isAdmin = false;
+
+  if (session) {
+    const { data, error } = await supabaseClient
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    isAdmin = !error && !!data;
+  }
+
+  if (ordersBtn) {
+    ordersBtn.hidden = !session || isAdmin;
+  }
+
+  if (profileBtn) {
+    profileBtn.hidden = !session || isAdmin;
+  }
+
+  if (cartBtn) {
+    cartBtn.hidden = !session || isAdmin;
+  }
+
+if (adminProductsBtn) {
+  adminProductsBtn.hidden = !isAdmin;
 }
+
+const adminOrderHistoryBtn = $("adminOrderHistoryBtn");
+
+if (adminOrderHistoryBtn) {
+  adminOrderHistoryBtn.hidden = !isAdmin;
+}
+}
+
 $("customerAuthBtn").addEventListener("click", async () => {
   const { data } = await supabaseClient.auth.getSession();
 
@@ -746,20 +839,14 @@ $("customerAuthBtn").addEventListener("click", async () => {
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
-      alert(error.message);
+      alert("Logout failed: " + error.message);
       return;
     }
 
-    updateCustomerAuthButton(null);
-    alert("You have signed out.");
+    $("customerAuthOverlay").hidden = true;
+    await updateCustomerAuthButton(null);
+    alert("Logged out successfully!");
   } else {
-    customerAuthMode = "signup";
-    $("customerAuthTitle").textContent = "Sign Up";
-    $("customerAuthSubmit").textContent = "Sign Up";
-    $("customerAuthSwitch").textContent =
-      "Already have an account? Sign In";
-    $("customerAuthName").parentElement.hidden = false;
-    $("customerAuthMessage").textContent = "";
     $("customerAuthOverlay").hidden = false;
   }
 });
@@ -1035,6 +1122,33 @@ $("myProfileSave").addEventListener("click", async () => {
 // Initialize Ali Market
 renderText();
 loadProductsFromSupabase();
+document.addEventListener("DOMContentLoaded", () => {
+  const paymentMethod = document.getElementById("paymentMethod");
+  const upiQrBox = document.getElementById("upiQrBox");
+
+  if (paymentMethod && upiQrBox) {
+    paymentMethod.addEventListener("change", () => {
+      upiQrBox.hidden = paymentMethod.value !== "upi";
+    });
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const paymentMethod = document.getElementById("paymentMethod");
+  const placeOrder = document.getElementById("placeOrder");
+
+  if (paymentMethod && placeOrder) {
+    function updatePlaceOrderText() {
+      placeOrder.textContent =
+        paymentMethod.value === "upi"
+          ? "Place UPI Order"
+          : "Place COD Order";
+    }
+
+    paymentMethod.addEventListener("change", updatePlaceOrderText);
+    updatePlaceOrderText();
+  }
+});
 // Ali Market: Auto logout after 20 minutes of inactivity
 let idleLogoutTimer;
 
