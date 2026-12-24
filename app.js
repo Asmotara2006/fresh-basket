@@ -315,11 +315,11 @@ if(error){
 if (paymentMethod === "upi") {
   const upiLink = `upi://pay?pa=8134980118@ybl&pn=Ali%20Market&am=${total.toFixed(2)}&cu=INR&tn=Ali%20Market%20Order`;
 
-  alert("Order saved as pending. Complete payment in your UPI app. Store must verify payment before confirming.");
+  alert("Congratulations! 🎉\n\nYour order has been placed successfully.\n\nPlease visit again.");
 
   window.location.href = upiLink;
 } else {
-  alert("COD order placed successfully! The store can now see your order in Admin.");
+  alert("Congratulations! 🎉\n\nYour order has been placed successfully.\n\nPlease visit again.");
 }
 
 cart={};
